@@ -1,0 +1,19 @@
+services:
+  ofd-converter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ofd-converter-service:1.1.0
+    container_name: ofd-converter-service
+    restart: unless-stopped
+    ports:
+      - "5006:5006"
+    environment:
+      PORT: "5006"
+      HOST: "0.0.0.0"
+      WORK_DIR: "/data/java-work"
+      MAX_FILE_SIZE: "100MB"
+      MAX_REQUEST_SIZE: "100MB"
+      JAVA_OPTS: "-Xms256m -Xmx1024m -Djava.awt.headless=true"
+    volumes:
+      - ./runtime/docker-data:/data

@@ -1,0 +1,9 @@
+target/*
+!target/ofd-converter-service.jar
+logs/
+runtime/
+.git/
+.idea/
+.vscode/
+*.log
+*.pid

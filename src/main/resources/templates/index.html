@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OFD 转换工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --line: #dbe3ee;
+      --line-strong: #2f80ed;
+      --text: #172033;
+      --muted: #64748b;
+      --soft: #334155;
+      --cyan: #1f6feb;
+      --blue: #0f9f8f;
+      --green: #17803d;
+      --amber: #b87503;
+      --red: #c83349;
+      --shadow: 0 18px 42px rgba(27, 39, 63, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 360px);
+    }
+
+    main {
+      position: relative;
+      width: min(1240px, calc(100vw - 36px));
+      margin: 0 auto 44px;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #c7d7ee;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1f6feb, #0f9f8f);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .brand span,
+    .nav-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(23, 128, 61, 0.18);
+      border-radius: 999px;
+      padding: 0 12px;
+      color: var(--green);
+      background: #eefbf3;
+      font-weight: 800;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(23, 128, 61, 0.12);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.62fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy,
+    .telemetry,
+    .converter,
+    .activity {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      min-height: 218px;
+      padding: 30px;
+      display: grid;
+      align-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--amber));
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      width: min(760px, 100%);
+      margin: 18px 0 0;
+      color: var(--soft);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .quick-tags {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-tags span,
+    .mode-chip {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(143, 170, 190, 0.24);
+      border-radius: 999px;
+      padding: 0 11px;
+      color: var(--muted);
+      background: #f7fafc;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .telemetry {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .telemetry h2,
+    .activity h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 82px;
+      border: 1px solid #e1e8f2;
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--panel-2);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .operation-shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .operation-picker {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .operation-picker h2 {
+      padding: 4px 4px 8px;
+      font-size: 16px;
+    }
+
+    .operation-group {
+      display: grid;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .operation-group:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .operation-group-title {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 0 4px;
+    }
+
+    .operation-option {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 0 12px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--soft);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .operation-option:hover,
+    .operation-option.active {
+      transform: none;
+      filter: none;
+      border-color: #cfe0f7;
+      color: var(--cyan);
+      background: #f2f7ff;
+    }
+
+    .converters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .converter {
+      position: relative;
+      min-height: 430px;
+      padding: 18px;
+      overflow: hidden;
+      transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+      display: none;
+    }
+
+    .converter.active {
+      display: block;
+    }
+
+    .converter:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+      background: #ffffff;
+    }
+
+    .converter::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--amber));
+      opacity: 0.9;
+    }
+
+    .converter-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    .converter-subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .mode-chip {
+      color: var(--cyan);
+      border-color: #cfe0f7;
+      background: #f2f7ff;
+      white-space: nowrap;
+    }
+
+    form {
+      display: grid;
+      gap: 13px;
+    }
+
+    .drop {
+      position: relative;
+      min-height: 126px;
+      border: 1px dashed #b9c7d8;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(31, 111, 235, 0.07), transparent 44%),
+        #f8fafc;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .drop:hover,
+    .drop.has-file,
+    .drop.dragging {
+      border-color: var(--cyan);
+      background:
+        linear-gradient(135deg, rgba(31, 111, 235, 0.12), transparent 44%),
+        #f2f7ff;
+    }
+
+    .drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-title {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .file-name,
+    .field-help {
+      display: block;
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    label.field > span:first-child {
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #cbd6e5;
+      border-radius: 7px;
+      padding: 0 12px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      font-size: 14px;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(84, 213, 196, 0.12);
+    }
+
+    .parameter-note {
+      min-height: 44px;
+      border: 1px solid #e1e8f2;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .parameter-note strong {
+      color: var(--soft);
+    }
+
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 7px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #1f6feb, #267fd9);
+      box-shadow: 0 12px 24px rgba(31, 111, 235, 0.18);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 950;
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    button:disabled {
+      cursor: progress;
+      filter: grayscale(0.35) brightness(0.82);
+      transform: none;
+    }
+
+    .activity {
+      position: sticky;
+      top: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .activity-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-dot {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #cfe0f7;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      background: #f2f7ff;
+      font-weight: 900;
+    }
+
+    .task-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .task-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .progress-line {
+      display: grid;
+      gap: 9px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .track {
+      height: 10px;
+      border: 1px solid #dbe3ee;
+      border-radius: 999px;
+      background: #edf2f7;
+      overflow: hidden;
+    }
+
+    .bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--amber));
+      box-shadow: 0 0 18px rgba(31, 111, 235, 0.28);
+      transition: width 180ms ease;
+    }
+
+    .steps {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .step-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #cbd6e5;
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .steps li.active {
+      color: var(--text);
+    }
+
+    .steps li.active .step-icon {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.12);
+    }
+
+    .steps li.done {
+      color: var(--green);
+    }
+
+    .steps li.done .step-icon {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .result-box {
+      min-height: 76px;
+      border: 1px solid #e1e8f2;
+      border-radius: 8px;
+      padding: 13px;
+      color: var(--muted);
+      background: #f8fafc;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .result-box.ok {
+      border-color: rgba(121, 217, 154, 0.34);
+      color: var(--green);
+      background: rgba(121, 217, 154, 0.07);
+    }
+
+    .result-box.error {
+      border-color: rgba(255, 124, 138, 0.34);
+      color: var(--red);
+      background: rgba(255, 124, 138, 0.07);
+    }
+
+    .spec-list {
+      display: grid;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .spec-row strong {
+      color: var(--soft);
+      text-align: right;
+    }
+
+    @media (max-width: 1040px) {
+      .hero,
+      .operation-shell,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .activity {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100vw - 24px, 1240px);
+        margin-top: 16px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-bottom: 14px;
+      }
+
+      .nav-meta {
+        justify-content: flex-start;
+      }
+
+      .hero-copy,
+      .telemetry,
+      .converter,
+      .activity {
+        padding: 18px;
+      }
+
+      .metric-grid,
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">O</div>
+        <div>
+          <strong>OFD Converter Service</strong>
+          <span>文档格式转换平台</span>
+        </div>
+      </div>
+      <div class="nav-meta">
+        <span class="badge"><span class="pulse"></span>服务在线</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Document Conversion</p>
+        <h1>文档转换中心</h1>
+        <p class="intro">面向批阅、归档、预览和交付场景的在线转换入口。选择文件后即可处理，完成后自动下载结果文件。</p>
+        <div class="quick-tags">
+          <span>OFD 转 PDF</span>
+          <span>PDF 转 OFD</span>
+          <span>HTML/SVG/TXT</span>
+          <span>按页导出图片</span>
+          <span>信息读取</span>
+        </div>
+      </div>
+
+      <aside class="telemetry">
+        <h2>处理能力</h2>
+        <div class="metric-grid">
+          <div class="metric">
+            <span>服务状态</span>
+            <strong>可用</strong>
+          </div>
+          <div class="metric">
+            <span>最大上传</span>
+            <strong>100MB</strong>
+          </div>
+          <div class="metric">
+            <span>文档输出</span>
+            <strong>PDF/OFD/HTML</strong>
+          </div>
+          <div class="metric">
+            <span>辅助能力</span>
+            <strong>SVG/TXT/INFO</strong>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <div class="operation-shell">
+        <nav class="operation-picker" aria-label="转换功能选择">
+          <h2>选择功能</h2>
+          <div class="operation-group">
+            <div class="operation-group-title">常用转换</div>
+            <button class="operation-option active" type="button" data-target="ofd-to-pdf">OFD 转 PDF</button>
+            <button class="operation-option" type="button" data-target="pdf-to-ofd">PDF 转 OFD</button>
+            <button class="operation-option" type="button" data-target="ofd-to-images">OFD 转图片</button>
+            <button class="operation-option" type="button" data-target="pdf-to-images">PDF 转图片</button>
+          </div>
+          <div class="operation-group">
+            <div class="operation-group-title">OFD 导出</div>
+            <button class="operation-option" type="button" data-target="ofd-to-html">OFD 转 HTML</button>
+            <button class="operation-option" type="button" data-target="ofd-to-svg">OFD 转 SVG</button>
+            <button class="operation-option" type="button" data-target="ofd-to-text">OFD 转文本</button>
+          </div>
+          <div class="operation-group">
+            <div class="operation-group-title">生成与读取</div>
+            <button class="operation-option" type="button" data-target="image-to-ofd">图片转 OFD</button>
+            <button class="operation-option" type="button" data-target="text-to-ofd">文本转 OFD</button>
+            <button class="operation-option" type="button" data-target="ofd-info">OFD 信息读取</button>
+          </div>
+        </nav>
+
+        <div class="converters">
+        <article class="converter active" data-panel="ofd-to-pdf">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 转 PDF</h2>
+              <p class="converter-subtitle">将 OFD 文件转换为便于预览、流转和打印的 PDF。</p>
+            </div>
+            <span class="mode-chip">PDF</span>
+          </div>
+          <form action="/api/v1/convert/ofd-to-pdf" method="post" enctype="multipart/form-data" data-label="OFD 转 PDF" data-fallback-ext="pdf">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="parameter-note">
+              输出单个 PDF 文件，保留原始页面版式。
+            </div>
+            <button type="submit">开始转换并下载 PDF</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="pdf-to-ofd">
+          <div class="converter-head">
+            <div>
+              <h2>PDF 转 OFD</h2>
+              <p class="converter-subtitle">将 PDF 页面转换为 OFD，适合需要 OFD 交付的流程。</p>
+            </div>
+            <span class="mode-chip">OFD</span>
+          </div>
+          <form action="/api/v1/convert/pdf-to-ofd" method="post" enctype="multipart/form-data" data-label="PDF 转 OFD" data-fallback-ext="ofd">
+            <label class="drop">
+              <input name="file" type="file" accept=".pdf" required>
+              <span>
+                <span class="drop-title">选择或拖入 PDF 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="parameter-note">
+              输出单个 OFD 文件，适合归档、验收和系统上传。
+            </div>
+            <button type="submit">开始转换并下载 OFD</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="ofd-to-images">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 转图片</h2>
+              <p class="converter-subtitle">按页渲染为图片并打包成 ZIP，可用于预览、OCR 或材料抽取。</p>
+            </div>
+            <span class="mode-chip">IMG</span>
+          </div>
+          <form action="/api/v1/convert/ofd-to-images" method="post" enctype="multipart/form-data" data-label="OFD 转图片" data-fallback-ext="zip">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="field-grid">
+              <label class="field">
+                <span>图片格式</span>
+                <select name="type" aria-label="OFD 导出图片格式">
+                  <option value="png">PNG，清晰无损</option>
+                  <option value="jpg">JPG，体积更小</option>
+                </select>
+                <span class="field-help">PNG 适合文字和印章，JPG 适合预览分发。</span>
+              </label>
+              <label class="field">
+                <span>渲染密度 PPM</span>
+                <input name="ppm" type="number" value="15" min="4" max="40" step="1" aria-label="OFD 图片渲染密度 PPM">
+                <span class="field-help">值越大越清晰，文件也越大。推荐 15。</span>
+              </label>
+            </div>
+            <div class="parameter-note">
+              按页生成图片文件，并自动打包为 ZIP。
+            </div>
+            <button type="submit">开始转换并下载图片 ZIP</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="pdf-to-images">
+          <div class="converter-head">
+            <div>
+              <h2>PDF 转图片</h2>
+              <p class="converter-subtitle">将 PDF 页面渲染为 PNG 或 JPG，并以 ZIP 包形式下载。</p>
+            </div>
+            <span class="mode-chip">IMG</span>
+          </div>
+          <form action="/api/v1/convert/pdf-to-images" method="post" enctype="multipart/form-data" data-label="PDF 转图片" data-fallback-ext="zip">
+            <label class="drop">
+              <input name="file" type="file" accept=".pdf" required>
+              <span>
+                <span class="drop-title">选择或拖入 PDF 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="field-grid">
+              <label class="field">
+                <span>图片格式</span>
+                <select name="type" aria-label="PDF 导出图片格式">
+                  <option value="png">PNG，清晰无损</option>
+                  <option value="jpg">JPG，体积更小</option>
+                </select>
+                <span class="field-help">PNG 适合后续识别，JPG 适合快速预览。</span>
+              </label>
+              <label class="field">
+                <span>分辨率 DPI</span>
+                <input name="dpi" type="number" value="160" min="72" max="300" step="1" aria-label="PDF 图片分辨率 DPI">
+                <span class="field-help">值越大越清晰，转换时间和文件大小会增加。</span>
+              </label>
+            </div>
+            <div class="parameter-note">
+              按页生成图片文件，并自动打包为 ZIP。
+            </div>
+            <button type="submit">开始转换并下载图片 ZIP</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="ofd-to-html">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 转 HTML</h2>
+              <p class="converter-subtitle">将 OFD 按页生成可预览 HTML，图片型 OFD 也可打开查看。</p>
+            </div>
+            <span class="mode-chip">HTML</span>
+          </div>
+          <form action="/api/v1/convert/ofd-to-html" method="post" enctype="multipart/form-data" data-label="OFD 转 HTML" data-fallback-ext="html">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="parameter-note">输出单个自包含 HTML 文件。页面以图片方式嵌入，适合预览，不保证文字可复制。</div>
+            <button type="submit">开始转换并下载 HTML</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="ofd-to-svg">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 转 SVG</h2>
+              <p class="converter-subtitle">按页导出 SVG 矢量文件，并打包为 ZIP。</p>
+            </div>
+            <span class="mode-chip">SVG</span>
+          </div>
+          <form action="/api/v1/convert/ofd-to-svg" method="post" enctype="multipart/form-data" data-label="OFD 转 SVG" data-fallback-ext="zip">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>渲染密度 PPM</span>
+              <input name="ppm" type="number" value="15" min="4" max="40" step="1" aria-label="OFD SVG 渲染密度 PPM">
+              <span class="field-help">值越大越精细。推荐 15。</span>
+            </label>
+            <div class="parameter-note">按页生成 SVG 文件，并自动打包为 ZIP。</div>
+            <button type="submit">开始转换并下载 SVG ZIP</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="ofd-to-text">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 转文本</h2>
+              <p class="converter-subtitle">提取文字型 OFD 的可复制文本，输出 TXT 文件。</p>
+            </div>
+            <span class="mode-chip">TXT</span>
+          </div>
+          <form action="/api/v1/convert/ofd-to-text" method="post" enctype="multipart/form-data" data-label="OFD 转文本" data-fallback-ext="txt">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="parameter-note">仅支持提取文字型 OFD。图片型 OFD 无法直接提取文字，需要 OCR 识别。</div>
+            <button type="submit">开始提取并下载 TXT</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="image-to-ofd">
+          <div class="converter-head">
+            <div>
+              <h2>图片转 OFD</h2>
+              <p class="converter-subtitle">将 PNG、JPG 或 BMP 图片生成单页 OFD 文件。</p>
+            </div>
+            <span class="mode-chip">OFD</span>
+          </div>
+          <form action="/api/v1/convert/image-to-ofd" method="post" enctype="multipart/form-data" data-label="图片转 OFD" data-fallback-ext="ofd">
+            <label class="drop">
+              <input name="file" type="file" accept=".png,.jpg,.jpeg,.bmp" required>
+              <span>
+                <span class="drop-title">选择或拖入图片文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>渲染密度 PPM</span>
+              <input name="ppm" type="number" value="15" min="4" max="40" step="1" aria-label="图片转 OFD 渲染密度 PPM">
+              <span class="field-help">推荐 15，值越大文件体积可能越大。</span>
+            </label>
+            <div class="parameter-note">输出单个 OFD 文件。</div>
+            <button type="submit">开始转换并下载 OFD</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="text-to-ofd">
+          <div class="converter-head">
+            <div>
+              <h2>文本转 OFD</h2>
+              <p class="converter-subtitle">将 TXT 文本生成 OFD 文件，适合简单文本归档。</p>
+            </div>
+            <span class="mode-chip">OFD</span>
+          </div>
+          <form action="/api/v1/convert/text-to-ofd" method="post" enctype="multipart/form-data" data-label="文本转 OFD" data-fallback-ext="ofd">
+            <label class="drop">
+              <input name="file" type="file" accept=".txt" required>
+              <span>
+                <span class="drop-title">选择或拖入 TXT 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>字号</span>
+              <input name="fontSize" type="number" value="12" min="8" max="48" step="1" aria-label="文本转 OFD 字号">
+              <span class="field-help">推荐 12，范围 8 到 48。</span>
+            </label>
+            <div class="parameter-note">输出单个 OFD 文件。</div>
+            <button type="submit">开始转换并下载 OFD</button>
+          </form>
+        </article>
+
+        <article class="converter" data-panel="ofd-info">
+          <div class="converter-head">
+            <div>
+              <h2>OFD 信息读取</h2>
+              <p class="converter-subtitle">读取页数、签章状态、附件和页面尺寸等基础信息。</p>
+            </div>
+            <span class="mode-chip">INFO</span>
+          </div>
+          <form action="/api/v1/ofd/info" method="post" enctype="multipart/form-data" data-label="OFD 信息读取" data-mode="json">
+            <label class="drop">
+              <input name="file" type="file" accept=".ofd" required>
+              <span>
+                <span class="drop-title">选择或拖入 OFD 文件</span>
+                <span class="file-name">尚未选择文件</span>
+              </span>
+            </label>
+            <div class="parameter-note">结果会显示在右侧任务反馈中，不会下载文件。</div>
+            <button type="submit">读取文档信息</button>
+          </form>
+        </article>
+      </div>
+      </div>
+
+      <aside class="activity" aria-live="polite">
+        <div class="activity-head">
+          <h2>任务反馈</h2>
+          <div class="status-dot" id="statusGlyph">待</div>
+        </div>
+        <div>
+          <p class="task-title" id="taskTitle">等待选择文件</p>
+          <p class="task-note" id="taskNote">开始转换后，这里会显示当前阶段、进度和结果。</p>
+        </div>
+        <div class="progress-line">
+          <div class="progress-meta">
+            <span id="stageLabel">待命</span>
+            <span id="progressNumber">0%</span>
+          </div>
+          <div class="track">
+            <div class="bar" id="progressBar"></div>
+          </div>
+        </div>
+        <ul class="steps" id="steps">
+          <li data-step="upload"><span class="step-icon">1</span><span>上传文件</span></li>
+          <li data-step="convert"><span class="step-icon">2</span><span>转换处理</span></li>
+          <li data-step="package"><span class="step-icon">3</span><span>生成结果文件</span></li>
+          <li data-step="download"><span class="step-icon">4</span><span>触发浏览器下载</span></li>
+        </ul>
+        <div class="result-box" id="resultBox">暂无任务结果。选择一种转换方式并提交后，结果会显示在这里。</div>
+        <div class="spec-list">
+          <div class="spec-row"><span>任务模式</span><strong>单文件处理</strong></div>
+          <div class="spec-row"><span>等待策略</span><strong>页面持续等待</strong></div>
+          <div class="spec-row"><span>下载方式</span><strong>浏览器自动下载</strong></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const taskTitle = document.getElementById("taskTitle");
+    const taskNote = document.getElementById("taskNote");
+    const stageLabel = document.getElementById("stageLabel");
+    const progressNumber = document.getElementById("progressNumber");
+    const progressBar = document.getElementById("progressBar");
+    const statusGlyph = document.getElementById("statusGlyph");
+    const resultBox = document.getElementById("resultBox");
+    const steps = Array.from(document.querySelectorAll("#steps li"));
+    let progressTimer = null;
+    let progress = 0;
+
+    function setProgress(value) {
+      progress = Math.max(progress, Math.min(100, value));
+      progressBar.style.width = progress + "%";
+      progressNumber.textContent = Math.round(progress) + "%";
+    }
+
+    function setStep(name) {
+      const order = ["upload", "convert", "package", "download"];
+      const activeIndex = order.indexOf(name);
+      steps.forEach((step, index) => {
+        step.classList.toggle("active", index === activeIndex);
+        step.classList.toggle("done", activeIndex > index || name === "done");
+      });
+    }
+
+    function setResult(type, message) {
+      resultBox.className = "result-box" + (type ? " " + type : "");
+      resultBox.textContent = message;
+    }
+
+    function beginTask(label, filename) {
+      clearInterval(progressTimer);
+      progress = 0;
+      statusGlyph.textContent = "转";
+      taskTitle.textContent = label + "：" + filename;
+      taskNote.textContent = "正在上传文件，请保持页面打开。";
+      stageLabel.textContent = "上传中";
+      setResult("", "任务已提交，正在进入处理队列。");
+      setStep("upload");
+      setProgress(6);
+      progressTimer = setInterval(() => {
+        if (progress < 44) {
+          setProgress(progress + 3.2);
+          taskNote.textContent = "文件正在上传或排队处理。";
+          stageLabel.textContent = "上传中";
+          setStep("upload");
+        } else if (progress < 82) {
+          setProgress(progress + 1.1);
+          taskNote.textContent = "文件正在转换，较大的文件需要多等一会。";
+          stageLabel.textContent = "转换中";
+          setStep("convert");
+        } else if (progress < 94) {
+          setProgress(progress + 0.35);
+          taskNote.textContent = "转换已接近完成，正在等待结果文件。";
+          stageLabel.textContent = "生成结果";
+          setStep("package");
+        }
+      }, 420);
+    }
+
+    function completeTask(filename) {
+      clearInterval(progressTimer);
+      statusGlyph.textContent = "成";
+      stageLabel.textContent = "已完成";
+      taskNote.textContent = "转换成功，浏览器已开始下载结果文件。";
+      setStep("done");
+      setProgress(100);
+      setResult("ok", "转换成功：" + filename + "。如果浏览器拦截下载，请检查下载栏或浏览器提示。");
+    }
+
+    function completeInfo(data) {
+      clearInterval(progressTimer);
+      statusGlyph.textContent = "成";
+      stageLabel.textContent = "已完成";
+      taskNote.textContent = "文档信息读取完成。";
+      setStep("done");
+      setProgress(100);
+      setResult("ok", JSON.stringify(data, null, 2));
+    }
+
+    function failTask(message) {
+      clearInterval(progressTimer);
+      statusGlyph.textContent = "错";
+      stageLabel.textContent = "失败";
+      taskNote.textContent = "转换没有完成，请根据错误信息检查文件或参数。";
+      setProgress(100);
+      setResult("error", message || "转换失败，请稍后重试。");
+    }
+
+    function filenameFromDisposition(header, fallback) {
+      if (!header) {
+        return fallback;
+      }
+      const utf8 = header.match(/filename\*=UTF-8''([^;]+)/i);
+      if (utf8) {
+        return decodeURIComponent(utf8[1]);
+      }
+      const plain = header.match(/filename="?([^";]+)"?/i);
+      return plain ? plain[1] : fallback;
+    }
+
+    function fallbackName(file, ext) {
+      const base = file.name.replace(/\.[^.]+$/, "");
+      return base + "-converted." + ext;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    async function responseMessage(response) {
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.includes("application/json")) {
+        const data = await response.json();
+        return data.message || data.error || JSON.stringify(data);
+      }
+      const text = await response.text();
+      return text || ("HTTP " + response.status);
+    }
+
+    document.querySelectorAll(".operation-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.target;
+        document.querySelectorAll(".operation-option").forEach((item) => {
+          item.classList.toggle("active", item === button);
+        });
+        document.querySelectorAll(".converter").forEach((panel) => {
+          panel.classList.toggle("active", panel.dataset.panel === target);
+        });
+      });
+    });
+
+    document.querySelectorAll("input[type='file']").forEach((input) => {
+      const drop = input.closest(".drop");
+      const fileName = drop.querySelector(".file-name");
+
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        drop.classList.toggle("has-file", Boolean(file));
+        fileName.textContent = file ? file.name : "尚未选择文件";
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        drop.addEventListener(eventName, () => drop.classList.add("dragging"));
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        drop.addEventListener(eventName, () => drop.classList.remove("dragging"));
+      });
+    });
+
+    document.querySelectorAll("form").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = form.querySelector("input[type='file']");
+        const file = input.files && input.files[0];
+        if (!file) {
+          failTask("请先选择需要转换的文件。");
+          return;
+        }
+
+        const button = form.querySelector("button");
+        const label = form.dataset.label || "转换任务";
+        const mode = form.dataset.mode || "download";
+        const fallbackExt = form.dataset.fallbackExt || "bin";
+        const formData = new FormData(form);
+
+        beginTask(label, file.name);
+        button.disabled = true;
+
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            body: formData
+          });
+
+          if (!response.ok) {
+            throw new Error(await responseMessage(response));
+          }
+
+          if (mode === "json") {
+            const data = await response.json();
+            completeInfo(data);
+            return;
+          }
+
+          stageLabel.textContent = "下载准备";
+          taskNote.textContent = "结果文件已生成，正在准备浏览器下载。";
+          setStep("download");
+          setProgress(96);
+
+          const blob = await response.blob();
+          const filename = filenameFromDisposition(
+            response.headers.get("Content-Disposition"),
+            fallbackName(file, fallbackExt)
+          );
+          downloadBlob(blob, filename);
+          completeTask(filename);
+        } catch (error) {
+          failTask(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

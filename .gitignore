@@ -1,0 +1,10 @@
+target/
+logs/
+runtime/
+*.log
+*.pid
+.idea/
+.vscode/
+.DS_Store
+*.iml
+hs_err_pid*

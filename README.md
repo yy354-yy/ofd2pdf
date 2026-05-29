@@ -33,6 +33,13 @@ chmod +x build.sh start.sh stop.sh
 ./start.sh
 ```
 
+也可以使用一键后台启动脚本，脚本会自动构建、停止旧进程、启动服务并做健康检查：
+
+```bash
+chmod +x deploy-start.sh
+./deploy-start.sh
+```
+
 访问：
 
 ```text
@@ -103,4 +110,3 @@ PORT=8080 WORK_DIR=/data/ofd-work ./start.sh
 - Spring Boot 2.7.18
 - OFDRW 2.3.9
 - Apache PDFBox 2.0.27
-

@@ -32,7 +32,7 @@ mvn -version
 
 ```bash
 cd /opt/ofd-converter-service
-chmod +x build.sh start.sh stop.sh
+chmod +x build.sh start.sh stop.sh deploy-start.sh
 ./build.sh
 ```
 
@@ -46,6 +46,12 @@ target/ofd-converter-service.jar
 
 ```bash
 ./start.sh
+```
+
+也可以一键后台启动。该脚本会自动构建、停止旧进程、检查端口、后台启动并执行健康检查：
+
+```bash
+./deploy-start.sh
 ```
 
 健康检查：

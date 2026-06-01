@@ -85,6 +85,27 @@ docker build -f Dockerfile.runtime -t ofd-converter-service:1.1.0 .
 
 ## 配置
 
+配置优先级：启动命令里的环境变量 > `src/main/resources/application.properties` 默认值。
+
+源码部署或直接运行 jar 时，在启动命令前加环境变量即可：
+
+```bash
+PORT=8080 \
+WORK_DIR=/data/ofd-work \
+MAX_CONCURRENT_CONVERSIONS=10 \
+MAX_FILE_SIZE=200MB \
+MAX_REQUEST_SIZE=300MB \
+java -jar target/ofd-converter-service.jar
+```
+
+使用 `start.sh` 时同样写在脚本前：
+
+```bash
+PORT=8080 MAX_CONCURRENT_CONVERSIONS=10 MAX_FILE_SIZE=200MB MAX_REQUEST_SIZE=300MB ./start.sh
+```
+
+Docker Compose 部署时，在 `docker-compose.yml` 的 `environment` 段修改。
+
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | PORT | 5006 | 服务端口 |
@@ -93,12 +114,23 @@ docker build -f Dockerfile.runtime -t ofd-converter-service:1.1.0 .
 | MAX_CONCURRENT_CONVERSIONS | 5 | 最大同时转换任务数，超出返回 429 |
 | MAX_FILE_SIZE | 100MB | 单文件上传大小 |
 | MAX_REQUEST_SIZE | 100MB | 请求上传大小 |
+| ALLOWED_ORIGINS | * | CORS 允许来源，生产环境可改成指定域名 |
 
-示例：
+默认值在这里：
+
+```text
+src/main/resources/application.properties
+```
+
+字体不要放进 jar。部署机器上安装到系统字体目录，例如：
 
 ```bash
-PORT=8080 WORK_DIR=/data/ofd-work MAX_CONCURRENT_CONVERSIONS=5 ./start.sh
+mkdir -p /usr/local/share/fonts/ofd
+cp *.ttf *.ttc *.otf /usr/local/share/fonts/ofd/
+fc-cache -fv /usr/local/share/fonts/ofd
 ```
+
+安装或更新字体后需要重启服务。
 
 ## 文档
 

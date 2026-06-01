@@ -73,10 +73,23 @@ tail -f logs/java-service.out.log
 tail -f logs/java-service.err.log
 ```
 
-### 6. 修改端口和工作目录
+### 6. 修改配置
+
+默认配置在：
+
+```text
+src/main/resources/application.properties
+```
+
+部署时通常不要改源码配置文件，直接用环境变量覆盖更方便。源码部署或直接运行 jar 时，在启动命令前加环境变量：
 
 ```bash
-PORT=8080 WORK_DIR=/data/ofd-work ./start.sh
+PORT=8080 \
+WORK_DIR=/data/ofd-work \
+MAX_CONCURRENT_CONVERSIONS=10 \
+MAX_FILE_SIZE=200MB \
+MAX_REQUEST_SIZE=300MB \
+./start.sh
 ```
 
 可用环境变量：
@@ -86,8 +99,33 @@ PORT=8080 WORK_DIR=/data/ofd-work ./start.sh
 | PORT | 5006 | 服务端口 |
 | HOST | 0.0.0.0 | 监听地址 |
 | WORK_DIR | runtime/java-work | 临时转换目录 |
-| MAX_FILE_SIZE | 100MB | 单文件上传大小 |
-| MAX_REQUEST_SIZE | 100MB | 请求上传大小 |
+| MAX_CONCURRENT_CONVERSIONS | 5 | 最大同时转换任务数，超出返回 429 |
+| MAX_FILE_SIZE | 100MB | 单个文件最大上传大小 |
+| MAX_REQUEST_SIZE | 100MB | 单次请求最大上传大小，批量上传时应大于单文件大小 |
+| ALLOWED_ORIGINS | * | CORS 允许来源，生产环境可改成指定域名 |
+| JAVA_OPTS | 空 | JVM 参数，例如 `-Xms256m -Xmx1024m -Djava.awt.headless=true` |
+
+如果你不用脚本，直接运行 jar，也可以这样：
+
+```bash
+PORT=8080 MAX_CONCURRENT_CONVERSIONS=10 java -jar target/ofd-converter-service.jar
+```
+
+参数生效后需要重启服务。
+
+### 7. 安装字体
+
+PDF/OFD 转换依赖系统字体。部署机器上建议把字体安装到系统字体目录，不要打进 jar：
+
+```bash
+mkdir -p /usr/local/share/fonts/ofd
+cp *.ttf *.ttc *.otf /usr/local/share/fonts/ofd/
+fc-cache -fv /usr/local/share/fonts/ofd
+./stop.sh
+./start.sh
+```
+
+只放需要的简体/GBK 字体，不要把繁体字体也放进去，否则字体匹配可能选到繁体字形。
 
 ## 二、Docker Compose 部署
 
@@ -107,6 +145,25 @@ docker compose version
 
 ```bash
 cd /opt/ofd-converter-service
+docker compose up -d --build
+```
+
+Docker Compose 的配置在 `docker-compose.yml` 里修改：
+
+```yaml
+environment:
+  PORT: "5006"
+  HOST: "0.0.0.0"
+  WORK_DIR: "/data/java-work"
+  MAX_CONCURRENT_CONVERSIONS: "5"
+  MAX_FILE_SIZE: "100MB"
+  MAX_REQUEST_SIZE: "100MB"
+  JAVA_OPTS: "-Xms256m -Xmx1024m -Djava.awt.headless=true"
+```
+
+修改后重启：
+
+```bash
 docker compose up -d --build
 ```
 
@@ -153,6 +210,16 @@ Compose 默认把容器内 `/data` 挂载到：
 ```text
 /data/java-work
 ```
+
+如果 Docker 部署也需要字体，可以把宿主机字体目录挂载到容器：
+
+```yaml
+volumes:
+  - ./runtime/docker-data:/data
+  - /usr/local/share/fonts/ofd:/usr/local/share/fonts/ofd:ro
+```
+
+然后确保镜像或容器启动时执行过 `fc-cache`。如果字体已经打进基础镜像，构建镜像时执行 `fc-cache -fv` 更稳。
 
 ## 三、直接 Docker 构建运行
 

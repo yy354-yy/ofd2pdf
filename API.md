@@ -1,234 +1,73 @@
 # OFD Converter Service API
 
-## 基础信息
+当前版本在原有单文件转换基础上，新增了页码范围、批量转换、多图生成多页 OFD、OFD 信息增强和 Swagger UI。
 
-- Base URL: `http://<server>:5006`
-- 上传方式: `multipart/form-data`
-- 文件字段名: `file`
-- 下载类接口成功时返回二进制文件，并带 `Content-Disposition: attachment`
-- JSON 类接口成功时返回 `application/json`
-- 最大上传大小: 默认 `100MB`
+## 访问入口
 
-## 健康检查
+- Web 工作台：`http://<host>:5006/`
+- Swagger UI：`http://<host>:5006/swagger-ui.html`
+- OpenAPI JSON：`http://<host>:5006/v3/api-docs`
+- 健康检查：`GET /api/v1/health`
+- 能力覆盖：`GET /api/v1/capabilities`
 
-```http
-GET /api/v1/health
+## 页码范围 pageRange
+
+所有支持页码的接口均使用用户可读的 1 起始页码：
+
+```text
+all       全部页面
+1         第 1 页
+1-3       第 1 到第 3 页
+1,3,5     第 1、3、5 页
+3,1,2     按 3、1、2 的顺序导出/转换
+1,2,2     支持重复页面
 ```
 
-成功响应:
+## 单文件转换
 
-```json
-{
-  "success": true,
-  "service": "ofd-converter-java-service",
-  "java": "17.0.18",
-  "os": "Linux amd64"
-}
-```
+| 接口 | 方法 | 参数 | 返回 |
+|---|---|---|---|
+| `/api/v1/convert/ofd-to-pdf` | POST | `file`, `pageRange` | PDF |
+| `/api/v1/convert/pdf-to-ofd` | POST | `file`, `pageRange`, `copyAttachments`, `copyBookmarks`, `uupmm` | OFD |
+| `/api/v1/convert/ofd-to-images` | POST | `file`, `type=png/jpg/bmp`, `ppm`, `pageRange` | ZIP |
+| `/api/v1/convert/pdf-to-images` | POST | `file`, `type=png/jpg`, `dpi`, `pageRange` | ZIP |
+| `/api/v1/convert/ofd-to-html` | POST | `file`, `mode=standard/image`, `pageRange` | HTML |
+| `/api/v1/convert/ofd-to-svg` | POST | `file`, `ppm`, `pageRange` | ZIP |
+| `/api/v1/convert/ofd-to-text` | POST | `file`, `pageRange` | TXT |
+| `/api/v1/convert/image-to-ofd` | POST | `file`, `ppm` | OFD |
+| `/api/v1/convert/images-to-ofd` | POST | `files[]`, `ppm` | OFD |
+| `/api/v1/convert/text-to-ofd` | POST | `file`, `fontSize` | OFD |
+| `/api/v1/ofd/info` | POST | `file` | JSON |
 
-## 转换接口
+## 批量转换
 
-### OFD 转 PDF
+| 接口 | 方法 | 参数 | 返回 |
+|---|---|---|---|
+| `/api/v1/batch/ofd-to-pdf` | POST | `files[]`, `pageRange` | ZIP |
+| `/api/v1/batch/ofd-to-images` | POST | `files[]`, `type`, `ppm`, `pageRange` | ZIP |
+| `/api/v1/batch/pdf-to-images` | POST | `files[]`, `type`, `dpi`, `pageRange` | ZIP |
 
-```http
-POST /api/v1/convert/ofd-to-pdf
-Content-Type: multipart/form-data
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| file | file | 是 | `.ofd` 文件 |
-
-成功返回: `application/pdf`
-
-示例:
+## curl 示例
 
 ```bash
-curl --noproxy '*' -F "file=@sample.ofd" \
-  -o sample.pdf \
-  http://127.0.0.1:5006/api/v1/convert/ofd-to-pdf
+curl -F "file=@demo.ofd" -F "pageRange=1-3" \
+  http://127.0.0.1:5006/api/v1/convert/ofd-to-pdf \
+  -o demo.pdf
+
+curl -F "files=@a.ofd" -F "files=@b.ofd" \
+  http://127.0.0.1:5006/api/v1/batch/ofd-to-pdf \
+  -o batch-ofd-to-pdf.zip
+
+curl -F "file=@demo.ofd" \
+  http://127.0.0.1:5006/api/v1/ofd/info
 ```
 
-### PDF 转 OFD
+## 已纳入设计但未直接实现的高级能力
 
-```http
-POST /api/v1/convert/pdf-to-ofd
-```
+这些能力属于 OFDRW 的 tool/sign/crypto/reader 深度模块或外部 OCR 集成，已在 UI 的“高级能力规划”和 `/api/v1/capabilities` 中列出，建议后续分阶段接入：
 
-参数:
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| file | file | 是 | `.pdf` 文件 |
-
-成功返回: `application/octet-stream`
-
-### OFD 转图片 ZIP
-
-```http
-POST /api/v1/convert/ofd-to-images
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| file | file | 是 | - | `.ofd` 文件 |
-| type | string | 否 | `png` | `png` 或 `jpg` |
-| ppm | number | 否 | `15` | 渲染密度，范围 `4` 到 `40` |
-
-成功返回: `application/zip`
-
-### PDF 转图片 ZIP
-
-```http
-POST /api/v1/convert/pdf-to-images
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| file | file | 是 | - | `.pdf` 文件 |
-| type | string | 否 | `png` | `png` 或 `jpg` |
-| dpi | number | 否 | `160` | 渲染分辨率，范围 `72` 到 `300` |
-
-成功返回: `application/zip`
-
-### OFD 转 HTML
-
-```http
-POST /api/v1/convert/ofd-to-html
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| file | file | 是 | `.ofd` 文件 |
-
-成功返回: `text/html`
-
-说明: 该接口会先将 OFD 按页渲染为图片，再生成自包含 HTML。图片型 OFD 可以正常预览，但 HTML 中的文字不保证可复制；如需提取文字，请使用 `OFD 转文本`，图片型 OFD 需要 OCR。
-
-### OFD 转 SVG ZIP
-
-```http
-POST /api/v1/convert/ofd-to-svg
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| file | file | 是 | - | `.ofd` 文件 |
-| ppm | number | 否 | `15` | 渲染密度，范围 `4` 到 `40` |
-
-成功返回: `application/zip`
-
-### OFD 转文本
-
-```http
-POST /api/v1/convert/ofd-to-text
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| file | file | 是 | `.ofd` 文件 |
-
-成功返回: `text/plain`
-
-说明: 该接口只适合文字型 OFD。图片型 OFD 无法直接提取文字；如果文件是扫描件、图片页或路径化文字，可能返回提示文本。此类文件需要先接入 OCR 识别后再提取文字。
-
-### 图片转 OFD
-
-```http
-POST /api/v1/convert/image-to-ofd
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| file | file | 是 | - | `.png`、`.jpg`、`.jpeg` 或 `.bmp` 文件 |
-| ppm | number | 否 | `15` | 渲染密度，范围 `4` 到 `40` |
-
-成功返回: `application/octet-stream`
-
-### 文本转 OFD
-
-```http
-POST /api/v1/convert/text-to-ofd
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| file | file | 是 | - | `.txt` 文件 |
-| fontSize | number | 否 | `12` | 字号，范围 `8` 到 `48` |
-
-成功返回: `application/octet-stream`
-
-## OFD 信息读取
-
-```http
-POST /api/v1/ofd/info
-```
-
-参数:
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| file | file | 是 | `.ofd` 文件 |
-
-成功响应:
-
-```json
-{
-  "success": true,
-  "filename": "sample.ofd",
-  "size": 102400,
-  "pages": 3,
-  "hasSignature": false,
-  "attachments": [],
-  "pageSizes": [
-    {
-      "index": 0,
-      "pageNo": 1,
-      "width": 210.0,
-      "height": 297.0
-    }
-  ]
-}
-```
-
-## 错误响应
-
-参数错误返回 `400`:
-
-```json
-{
-  "success": false,
-  "code": "BAD_REQUEST",
-  "message": "只支持 .ofd 文件"
-}
-```
-
-转换失败返回 `500`:
-
-```json
-{
-  "success": false,
-  "code": "CONVERT_FAILED",
-  "message": "转换失败，输出文件为空"
-}
-```
-
-## 当前未封装能力
-
-OFDRW 还包含签章、文档合并/裁剪/重组、附件提取、水印、版式生成等能力。当前服务已封装稳定转换和信息读取接口；这些更偏业务流程的能力建议在明确输入输出规则后单独扩展。
+- OFD 合并、拆分、裁剪、页面重组
+- 签章详情、验签、签名清理
+- 文档保护、加密、完整性校验
+- 图片型 OFD 自动 OCR 兜底
+- 异步任务、历史记录、结果保留

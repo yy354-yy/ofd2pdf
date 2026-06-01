@@ -90,13 +90,14 @@ docker build -f Dockerfile.runtime -t ofd-converter-service:1.1.0 .
 | PORT | 5006 | 服务端口 |
 | HOST | 0.0.0.0 | 监听地址 |
 | WORK_DIR | runtime/java-work | 临时转换目录 |
+| MAX_CONCURRENT_CONVERSIONS | 5 | 最大同时转换任务数，超出返回 429 |
 | MAX_FILE_SIZE | 100MB | 单文件上传大小 |
 | MAX_REQUEST_SIZE | 100MB | 请求上传大小 |
 
 示例：
 
 ```bash
-PORT=8080 WORK_DIR=/data/ofd-work ./start.sh
+PORT=8080 WORK_DIR=/data/ofd-work MAX_CONCURRENT_CONVERSIONS=5 ./start.sh
 ```
 
 ## 文档

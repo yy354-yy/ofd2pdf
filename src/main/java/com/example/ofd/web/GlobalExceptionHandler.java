@@ -1,5 +1,6 @@
 package com.example.ofd.web;
 
+import com.example.ofd.service.TooManyConversionsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -37,6 +38,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Map<String, Object>> methodNotAllowed(Exception ex) {
         return error(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", ex);
+    }
+
+    @ExceptionHandler(TooManyConversionsException.class)
+    public ResponseEntity<Map<String, Object>> tooManyConversions(Exception ex) {
+        return error(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_CONVERSIONS", ex);
     }
 
     @ExceptionHandler(Exception.class)

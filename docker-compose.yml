@@ -12,6 +12,7 @@ services:
       PORT: "5006"
       HOST: "0.0.0.0"
       WORK_DIR: "/data/java-work"
+      MAX_CONCURRENT_CONVERSIONS: "5"
       MAX_FILE_SIZE: "100MB"
       MAX_REQUEST_SIZE: "100MB"
       JAVA_OPTS: "-Xms256m -Xmx1024m -Djava.awt.headless=true"

@@ -8,3 +8,9 @@ runtime/
 .DS_Store
 *.iml
 hs_err_pid*
+.claude/
+.codegraph/
+*.rar
+*.7z
+*.zip
+1.png
